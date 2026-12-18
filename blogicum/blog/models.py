@@ -113,3 +113,21 @@ class Comment(models.Model):
     def __str__(self) -> str:
         """Вернуть начало текста комментария для админки."""
         return self.text[:STR_LENGTH]
+
+
+class Like(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name='Пользователь')
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name='likes',
+        verbose_name='Публикация'
+    )
+
+    class Meta:
+        verbose_name = 'лайк'
+        verbose_name_plural = 'Лайки'
+        constraints = [models.UniqueConstraint(fields=['user', 'post'], name='unique_like')]
+
+    def __str__(self) -> str:
+        return f'{self.user}:{self.post}'
