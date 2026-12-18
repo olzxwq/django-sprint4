@@ -4,11 +4,10 @@ from django.core.paginator import Paginator
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_POST
 
 from core.constants import POSTS_BY_PAGE
 from .forms import CommentForm, PostForm, UserEditForm
-from .models import Category, Comment, Post, Like
+from .models import Category, Comment, Post
 
 User = get_user_model()
 
@@ -216,13 +215,3 @@ def delete_comment(request, post_id, comment_id):
         comment.delete()
         return redirect('blog:post_detail', post_id)
     return render(request, 'blog/comment.html', {'comment': comment})
-
-
-@require_POST
-@login_required
-def like_post(request, post_id):
-    post = get_object_or_404(get_posts(), pk=post_id)
-    like, created = Like.objects.get_or_create(user=request.user, post=post)
-    if not created:
-        like.delete()
-    return redirect('blog:post_detail', post_id)
